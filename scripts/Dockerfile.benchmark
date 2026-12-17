@@ -1,4 +1,5 @@
-FROM ubuntu:latest AS builder
+ARG BASE_IMAGE=ubuntu:latest
+FROM ${BASE_IMAGE} AS builder
 ARG ARCH
 
 # make the args mandatory
