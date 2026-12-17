@@ -37,6 +37,11 @@ fi
 function docker_build_zip {
     arch=$1
 
+    local benchmark_build_args=()
+    if [ -n "${BENCHMARK:-}" ] && [ "${GITLAB_CI:-}" = "true" ]; then
+        benchmark_build_args+=(--build-arg BASE_IMAGE=registry.ddbuild.io/images/mirror/ubuntu:latest)
+    fi
+
     tmp_dir=$(mktemp -d)
     docker buildx build -t datadog/dd_trace_dotnet:$TRACER_VERSION . \
         -f $DOCKERFILE \
@@ -44,6 +49,7 @@ function docker_build_zip {
         --platform linux/${arch} \
         --build-arg TRACER_VERSION="${TRACER_VERSION}" \
         --build-arg ARCH=${arch} \
+        "${benchmark_build_args[@]}" \
         -o $tmp_dir/datadog
 
     cp $tmp_dir/datadog/dd_trace_dotnet.zip $TARGET_DIR/dd_trace_dotnet_${arch}.zip
